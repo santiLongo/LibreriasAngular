@@ -15,17 +15,9 @@
       }
 
       @for (action of leftButtons; track action.key) {
-        <app-button
-          [hidden]="action.hidden"
-          [disabled]="
-            (action.disabledOnEmptyRows && selectedRows.length === 0) ||
-            (action.disabled ? action.disabled(selectedRows) : false)
-          "
-          [icon]="action.icon"
-          (onClick)="action.onClick(selectedRows)"
-          [label]="action.label"
-          [type]="action.type"
-          [ref]="ref"
+        <ng-container
+          [ngTemplateOutlet]="toolbarButton"
+          [ngTemplateOutletContext]="{ $implicit: action }"
         />
       }
     </div>
@@ -33,22 +25,67 @@
     <!-- DERECHA -->
     <div class="toolbar-right">
       @for (action of rightButtons; track action.key) {
-        <app-button
-          [hidden]="action.hidden"
-          [disabled]="
-            (action.disabledOnEmptyRows && selectedRows.length === 0) ||
-            (action.disabled ? action.disabled(selectedRows) : false)
-          "
-          [icon]="action.icon"
-          (onClick)="action.onClick(selectedRows)"
-          [label]="action.label"
-          [type]="action.type"
-          [ref]="ref"
+        <ng-container
+          [ngTemplateOutlet]="toolbarButton"
+          [ngTemplateOutletContext]="{ $implicit: action }"
         />
       }
     </div>
   </div>
 </ng-template>
+
+<!-- Un botón de la toolbar: simple, o desplegable cuando trae options -->
+<ng-template #toolbarButton let-action>
+  @if (action.options?.length) {
+    <app-button
+      [hidden]="action.hidden"
+      [disabled]="
+        (action.disabledOnEmptyRows && selectedRows.length === 0) ||
+        (action.disabled ? action.disabled(selectedRows) : false)
+      "
+      [icon]="action.icon"
+      [label]="action.label + ' ▾'"
+      [type]="action.type"
+      [ref]="ref"
+      [matMenuTriggerFor]="toolbarMenu"
+      [matMenuTriggerData]="{ action: action }"
+    />
+  } @else {
+    <app-button
+      [hidden]="action.hidden"
+      [disabled]="
+        (action.disabledOnEmptyRows && selectedRows.length === 0) ||
+        (action.disabled ? action.disabled(selectedRows) : false)
+      "
+      [icon]="action.icon"
+      (onClick)="action.onClick?.(selectedRows)"
+      [label]="action.label"
+      [type]="action.type"
+      [ref]="ref"
+    />
+  }
+</ng-template>
+
+<!-- Un solo menú para los botones desplegables: la acción llega por matMenuTriggerData -->
+<mat-menu #toolbarMenu="matMenu">
+  <ng-template matMenuContent let-action="action">
+    @for (opcion of action.options; track opcion.key) {
+      @if (!opcion.hidden) {
+        <button
+          mat-menu-item
+          type="button"
+          [disabled]="opcion.disabled ? opcion.disabled(selectedRows) : false"
+          (click)="opcion.onClick(selectedRows)"
+        >
+          @if (opcion.icon) {
+            <mat-icon>{{ $any(ICONS)[opcion.icon] }}</mat-icon>
+          }
+          <span>{{ opcion.label }}</span>
+        </button>
+      }
+    }
+  </ng-template>
+</mat-menu>
 
 <!-- TABLA -->
 <nz-table

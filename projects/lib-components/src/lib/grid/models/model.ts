@@ -124,8 +124,23 @@ export class GridToolBarAction<T> {
   hidden?: boolean;
   disabledOnEmptyRows?: boolean = false
   disabled?: (rows: T[]) => boolean;
-  onClick: (rows: T[]) => void;
+  /** No hace falta cuando el botón trae options: el click abre el menú */
+  onClick?: (rows: T[]) => void;
   position?: 'left' | 'right';
+  /**
+   * Convierte el botón en un desplegable: al tocarlo muestra estas opciones y
+   * cada una ejecuta su propio onClick con las filas seleccionadas.
+   */
+  options?: GridToolBarOption<T>[];
+}
+
+export class GridToolBarOption<T> {
+  key: string;
+  label: string;
+  icon?: IconKey;
+  hidden?: boolean;
+  disabled?: (rows: T[]) => boolean;
+  onClick: (rows: T[]) => void;
 }
 
 export class SelectebleSettings<T>{
